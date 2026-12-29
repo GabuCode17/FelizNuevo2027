@@ -17,6 +17,7 @@ function reproducirExplosion() {
     sonido.volume = 0.25;
     sonido.play().catch(() => {});
 }
+
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
@@ -253,6 +254,7 @@ class Cohete {
 
     explotar() {
         reproducirExplosion();
+
         for (let i = 0; i < 100; i++) {
             const angulo = Math.random() * Math.PI * 2;
             const velocidad = Math.random() * 5 + 2;
@@ -272,6 +274,7 @@ class Cohete {
 
     explotarLetra() {
         reproducirExplosion();
+
         const puntos = obtenerPuntos(
             this.letra,
             this.posicion.x,
@@ -424,9 +427,12 @@ let intervaloFondo = null;
 
 function iniciarCohetesFondo() {
     if (intervaloFondo) return;
+
     intervaloFondo = setInterval(() => {
         if (document.hidden) return;
+
         const fondoActivos = cohetes.filter(c => !c.especial).length;
+
         if (fondoActivos < 6) {
             cohetes.push(new Cohete());
         }
@@ -439,7 +445,11 @@ function detenerCohetesFondo() {
     cohetes = cohetes.filter(c => c.especial);
 }
 
+// CONTROL DE VISIBILIDAD
+
 document.addEventListener("visibilitychange", () => {
+    if (!iniciado) return;
+
     if (document.hidden) {
         detenerCohetesFondo();
     } else {
@@ -447,22 +457,45 @@ document.addEventListener("visibilitychange", () => {
     }
 });
 
-iniciarCohetesFondo();
-
-// INICIAR ANIMACIÓN
+// INICIAR EXPERIENCIA
 
 let iniciado = false;
+
 function iniciar() {
     if (iniciado) return;
+
     iniciado = true;
-    animar();
+
     setTimeout(siguienteLetra, 2000);
 }
+
+// ELEMENTOS DE INICIO
+
+const btnIniciar = document.getElementById("btnIniciar");
+const musica = document.getElementById("musica");
 
 Promise.race([
     document.fonts.load(`115px "${fuente}"`),
     new Promise(resolve => setTimeout(resolve, 2500))
-]).then(iniciar);
+]).then(() => {
+    btnIniciar.disabled = false;
+    btnIniciar.textContent = "INICIAR EXPERIENCIA";
+});
+
+btnIniciar.addEventListener("click", () => {
+    if (iniciado) return;
+
+    reproducirExplosion();
+
+    musica.play().catch(() => {
+        console.log("No se pudo reproducir la música.");
+    });
+
+    btnIniciar.style.display = "none";
+
+    iniciar();
+    iniciarCohetesFondo();
+});
 
 // CAMBIO DE TAMAÑO DE VENTANA
 
@@ -480,24 +513,20 @@ window.addEventListener("resize", () => {
     });
 });
 
-// INTERACCIÓN CON EL MENSAJE Y LA MÚSICA
+// INTERACCIÓN CON EL MENSAJE
 
 const btnMensaje = document.getElementById("btnMensaje");
 const mensajeOverlay = document.getElementById("mensajeOverlay");
 const cerrarMensaje = document.getElementById("cerrarMensaje");
-const musica = document.getElementById("musica");
 
-btnMensaje.addEventListener("click", async () => {
+btnMensaje.addEventListener("click", () => {
     mensajeOverlay.classList.add("activo");
-
-    try {
-        await musica.play();
-    } catch (error) {
-        console.log("No se pudo reproducir la música.");
-    }
 });
 
 cerrarMensaje.addEventListener("click", () => {
     mensajeOverlay.classList.remove("activo");
 });
 
+// ANIMACIÓN DE ESTRELLAS DESDE EL PRINCIPIO
+
+animar();
