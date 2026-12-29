@@ -479,7 +479,7 @@ Promise.race([
     new Promise(resolve => setTimeout(resolve, 2500))
 ]).then(() => {
     btnIniciar.disabled = false;
-    btnIniciar.textContent = "INICIAR EXPERIENCIA";
+    btnIniciar.textContent = "INICIAR";
 });
 
 btnIniciar.addEventListener("click", () => {

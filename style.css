@@ -62,7 +62,7 @@ canvas {
     background: #ffd76a;
     color: #15101a;
     box-shadow: 0 0 35px #ffd76a;
-    transform: translateX(-50%) scale(1);
+    transform: translateX(-50%) scale(1.05);
 }
 
 #btnIniciar:disabled {
