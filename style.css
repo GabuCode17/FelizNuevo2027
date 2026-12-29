@@ -29,6 +29,7 @@ canvas {
     height: 45vh;
     z-index: 3;
     pointer-events: none;
+    filter: drop-shadow(0 0 3.5px #4da6ff);
 }
 
 .ciudad svg {
